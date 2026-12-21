@@ -1,11 +1,11 @@
-# Dependencias de Node.js
+# Dependencias
 node_modules/
 
-# Archivos generados al compilar
+# Archivos de compilacion
 dist/
 build/
 
-# Variables de entorno y credenciales
+# Variables de entorno
 .env
 .env.*
 !.env.example
@@ -13,13 +13,17 @@ build/
 # Archivos de registro
 *.log
 
-# Archivos temporales
+# Archivos del sistema operativo
 .DS_Store
 Thumbs.db
 
-# Configuración local del editor
+# Configuracion del editor
 .vscode/
 
-# Cuaderno personal de aprendizaje
+# Documentacion personal
 IDEA_PRINCIPAL.docx
+
+# Archivos temporales de Microsoft Word
 ~$*.docx
+~WRL*.tmp
+*.tmp
