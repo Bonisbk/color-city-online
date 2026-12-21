@@ -10,8 +10,8 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@colyseus/schema": "^2.0.37",
-    "colyseus": "^0.15.57",
+    "@colyseus/schema": "^5.0.8",
+    "colyseus": "^0.18.12",
     "express": "^4.22.3"
   }
 }
