@@ -53,3 +53,39 @@ canvas {
     color: #7CFC00;
     font-size: 14px;
 }
+
+/* PANEL DE CONTROLES DEL JUGADOR. */
+
+#controls {
+
+    position: fixed;
+    /* Posición fija en pantalla. */
+    bottom: 20px;
+    left: 20px;
+
+    padding: 16px;
+
+    background: rgba(15, 23, 42, 0.85);
+
+    border: 2px solid #FFD700;
+
+    border-radius: 12px;
+
+    color: white;
+
+    pointer-events: none;
+}
+
+#controls h3 {
+
+    color: #FFD700;
+
+    margin-bottom: 10px;
+}
+
+#controls p {
+
+    font-size: 14px;
+
+    margin-bottom: 5px;
+}

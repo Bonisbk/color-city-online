@@ -1,57 +1,51 @@
-import * as THREE from "three"; // Importa Three.js.
-import { City } from "./world/City.js"; // Importa nuestra ciudad.
+import * as THREE from "three"; // Motor gráfico.
+import { City } from "./world/City.js"; // Ciudad.
+import { Player } from "./players/Player.js"; // Personaje.
+import { PlayerController } from "./players/PlayerController.js"; // Controles.
+import { CameraController } from "./players/CameraController.js"; // Cámara.
 
 // 1. ESCENA PRINCIPAL.
 
-const scene = new THREE.Scene(); // Crea el mundo tridimensional.
+const scene = new THREE.Scene();
 
 scene.background = new THREE.Color(0x87CEEB); // Cielo azul.
 
-scene.fog = new THREE.Fog(
-    0x87CEEB, 100, 220
-); // Niebla para dar profundidad.
+scene.fog = new THREE.Fog(0x87CEEB, 70, 180); // Niebla ambiental.
 
 // 2. CÁMARA.
 
 const camera = new THREE.PerspectiveCamera(
-    60, // Campo de visión.
-    window.innerWidth / window.innerHeight, // Proporción.
-    0.1, // Distancia mínima visible.
-    500 // Distancia máxima visible.
+    65,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
 );
-
-camera.position.set(85, 75, 85); // Posición panorámica.
-
-camera.lookAt(0, 0, 0); // Mira al centro de la ciudad.
 
 // 3. RENDERIZADOR.
 
 const renderer = new THREE.WebGLRenderer({
-    antialias: true // Suaviza los bordes.
+    antialias: true
 });
 
-renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-); // Adapta el tamaño a la pantalla.
+renderer.setSize(window.innerWidth, window.innerHeight);
 
 renderer.setPixelRatio(
     Math.min(window.devicePixelRatio, 2)
-); // Limita la densidad de píxeles para mejorar el rendimiento.
+);
 
-renderer.shadowMap.enabled = true; // Activa las sombras.
+renderer.shadowMap.enabled = true;
 
-renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Sombras suaves.
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 document.getElementById("game").appendChild(
     renderer.domElement
-); // Inserta el canvas en el HTML.
+);
 
 // 4. ILUMINACIÓN GENERAL.
 
 const ambientLight = new THREE.AmbientLight(
     0xFFFFFF, 1.5
-); // Luz ambiental blanca.
+);
 
 scene.add(ambientLight);
 
@@ -59,13 +53,13 @@ scene.add(ambientLight);
 
 const sun = new THREE.DirectionalLight(
     0xFFFFFF, 2.5
-); // Simula la luz del sol.
+);
 
 sun.position.set(40, 80, 30);
 
 sun.castShadow = true;
 
-sun.shadow.mapSize.set(2048, 2048); // Resolución de sombras.
+sun.shadow.mapSize.set(2048, 2048);
 
 sun.shadow.camera.left = -65;
 sun.shadow.camera.right = 65;
@@ -77,19 +71,40 @@ scene.add(sun);
 
 // 6. CREACIÓN DE LA CIUDAD.
 
-const city = new City(scene); // Instancia nuestra clase City.
+const city = new City(scene);
+
+// 7. CREACIÓN DEL PERSONAJE.
+
+const player = new Player(
+    scene, 0x00BFFF
+); // Personaje con camiseta azul.
+
+// 8. CONTROL DEL PERSONAJE.
+
+const playerController = new PlayerController(player);
+
+// 9. CONTROL DE LA CÁMARA.
+
+const cameraController = new CameraController(
+    camera, player
+);
+
+// 10. ACTUALIZACIÓN DE LA INTERFAZ.
 
 document.getElementById("status").textContent =
-    "Ciudad 3D cargada correctamente";
+    "Jugador preparado. ¡Explora la ciudad!";
 
-// 7. ADAPTACIÓN AL TAMAÑO DE LA VENTANA.
+// 11. CONTROL DEL TIEMPO.
+
+const clock = new THREE.Clock(); // Controla el tiempo entre fotogramas.
+
+// 12. ADAPTACIÓN A LA VENTANA.
 
 window.addEventListener("resize", () => {
 
-    camera.aspect =
-        window.innerWidth / window.innerHeight;
+    camera.aspect = window.innerWidth / window.innerHeight;
 
-    camera.updateProjectionMatrix(); // Actualiza la cámara.
+    camera.updateProjectionMatrix();
 
     renderer.setSize(
         window.innerWidth,
@@ -97,13 +112,19 @@ window.addEventListener("resize", () => {
     );
 });
 
-// 8. BUCLE PRINCIPAL DEL VIDEOJUEGO.
+// 13. BUCLE PRINCIPAL DEL VIDEOJUEGO.
 
 function animate() {
 
-    requestAnimationFrame(animate); // Solicita el siguiente fotograma.
+    requestAnimationFrame(animate);
 
-    renderer.render(scene, camera); // Dibuja la escena.
+    const delta = Math.min(clock.getDelta(), 0.05);
+
+    playerController.update(delta); // Actualiza el movimiento.
+
+    cameraController.update(delta); // Actualiza la cámara.
+
+    renderer.render(scene, camera); // Dibuja el videojuego.
 }
 
-animate(); // Inicia el bucle del videojuego.
+animate(); // Inicia el videojuego.
