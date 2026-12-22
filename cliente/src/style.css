@@ -1,0 +1,55 @@
+* {
+    margin: 0;
+    /* Elimina los márgenes. */
+    padding: 0;
+    /* Elimina los rellenos. */
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    /* Evita barras de desplazamiento. */
+    background: #87CEEB;
+    /* Color de fondo azul cielo. */
+    font-family: Arial, sans-serif;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+    /* Ocupa toda la pantalla. */
+}
+
+canvas {
+    display: block;
+    /* Elimina espacios alrededor del canvas. */
+}
+
+#hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 20px;
+    color: white;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid #00D2FF;
+    border-radius: 15px;
+    pointer-events: none;
+    /* No interfiere con el juego. */
+}
+
+#hud h1 {
+    color: #00D2FF;
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+#hud p {
+    color: #FFFFFF;
+    margin-bottom: 10px;
+}
+
+#status {
+    color: #7CFC00;
+    font-size: 14px;
+}
