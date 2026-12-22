@@ -1,19 +1,22 @@
-import * as THREE from "three"; // Motor gráfico.
-import { City } from "./world/City.js"; // Ciudad.
-import { Player } from "./players/Player.js"; // Personaje.
-import { PlayerController } from "./players/PlayerController.js"; // Controles.
-import { CameraController } from "./players/CameraController.js"; // Cámara.
-import { NetworkManager } from "./network/NetworkManager.js"; // Comunicación multijugador.
+import * as THREE from "three";
 
-// 1. ESCENA PRINCIPAL.
+import { City } from "./world/City.js";
+import { Player } from "./players/Player.js";
+import { PlayerController } from "./players/PlayerController.js";
+import { CameraController } from "./players/CameraController.js";
+import { NetworkManager } from "./network/NetworkManager.js";
+import { CoinManager } from "./world/CoinManager.js";
+import { AudioManager } from "./ui/AudioManager.js";
+import { createGameUI } from "./ui/GameUI.js";
+
+// ESCENA TRIDIMENSIONAL
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0x87CEEB); // Cielo azul.
+scene.background = new THREE.Color(0x87CEEB);
+scene.fog = new THREE.Fog(0x87CEEB, 70, 180);
 
-scene.fog = new THREE.Fog(0x87CEEB, 70, 180); // Niebla ambiental.
-
-// 2. CÁMARA.
+// CÁMARA
 
 const camera = new THREE.PerspectiveCamera(
     65,
@@ -22,27 +25,29 @@ const camera = new THREE.PerspectiveCamera(
     500
 );
 
-// 3. RENDERIZADOR.
+// MOTOR GRÁFICO
 
 const renderer = new THREE.WebGLRenderer({
     antialias: true
 });
 
-renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+);
 
 renderer.setPixelRatio(
     Math.min(window.devicePixelRatio, 2)
 );
 
 renderer.shadowMap.enabled = true;
-
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 document.getElementById("game").appendChild(
     renderer.domElement
 );
 
-// 4. ILUMINACIÓN GENERAL.
+// ILUMINACIÓN
 
 const ambientLight = new THREE.AmbientLight(
     0xFFFFFF, 1.5
@@ -50,14 +55,11 @@ const ambientLight = new THREE.AmbientLight(
 
 scene.add(ambientLight);
 
-// 5. ILUMINACIÓN SOLAR.
-
 const sun = new THREE.DirectionalLight(
     0xFFFFFF, 2.5
 );
 
 sun.position.set(40, 80, 30);
-
 sun.castShadow = true;
 
 sun.shadow.mapSize.set(2048, 2048);
@@ -70,52 +72,71 @@ sun.shadow.camera.far = 200;
 
 scene.add(sun);
 
-// 6. CREACIÓN DE LA CIUDAD.
+// CREACIÓN DE LA CIUDAD
 
 const city = new City(scene);
+
 console.log(
     "Obstáculos registrados:",
     city.collisionManager.getObstacleCount()
-); // Muestra el número de objetos sólidos.
+);
 
-// 7. CREACIÓN DEL PERSONAJE.
+// CREACIÓN DEL JUGADOR
 
-const player = new Player(
-    scene, 0x00BFFF
-); // Personaje con camiseta azul.
+const player = new Player(scene, 0x00BFFF);
 
-// 8. CONTROL DEL PERSONAJE.
+// CONTROL DEL JUGADOR Y CÁMARA
 
 const playerController = new PlayerController(
-    player, city.collisionManager
-); // Conecta el personaje con las colisiones de la ciudad.
-
-// 9. CONTROL DE LA CÁMARA.
+    player,
+    city.collisionManager
+);
 
 const cameraController = new CameraController(
-    camera, player
+    camera,
+    player
 );
-const networkManager = new NetworkManager(
 
+// COMUNICACIÓN MULTIJUGADOR
+
+const networkManager = new NetworkManager(
     scene,
     player,
     playerController
+);
 
-); // Crea el gestor multijugador.
+// SISTEMA DE MONEDAS
 
-// 10. ACTUALIZACIÓN DE LA INTERFAZ.
+const coinManager = new CoinManager(
+    scene,
+    networkManager
+);
 
-networkManager.connect(); // Conecta con Colyseus.
+// SISTEMA DE AUDIO
 
-// 11. CONTROL DEL TIEMPO.
+const audioManager = new AudioManager();
 
-const clock = new THREE.Clock(); // Controla el tiempo entre fotogramas.
+// INTERFAZ GRÁFICA PHASER 3
 
-// 12. ADAPTACIÓN A LA VENTANA.
+const gameUI = createGameUI(
+    networkManager,
+    audioManager
+);
+
+// CONEXIÓN AL SERVIDOR
+
+networkManager.connect();
+
+// RELOJ DEL VIDEOJUEGO
+
+const clock = new THREE.Clock();
+
+// ADAPTACIÓN DEL TAMAÑO DE LA VENTANA
 
 window.addEventListener("resize", () => {
 
-    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
 
     camera.updateProjectionMatrix();
 
@@ -125,23 +146,23 @@ window.addEventListener("resize", () => {
     );
 });
 
-// 13. BUCLE PRINCIPAL DEL VIDEOJUEGO.
+// BUCLE PRINCIPAL DEL VIDEOJUEGO
 
 function animate() {
 
     requestAnimationFrame(animate);
 
-    const delta = Math.min(
-        clock.getDelta(), 0.05
-    ); // Tiempo entre fotogramas.
+    const delta = Math.min(clock.getDelta(), 0.05);
 
-    playerController.update(delta); // Movimiento local.
+    playerController.update(delta); // Movimiento.
 
-    networkManager.update(delta); // Sincronización multijugador.
+    networkManager.update(delta); // Multijugador.
 
-    cameraController.update(delta); // Seguimiento de cámara.
+    coinManager.update(delta); // Monedas.
 
-    renderer.render(scene, camera); // Dibuja la escena.
+    cameraController.update(delta); // Cámara.
+
+    renderer.render(scene, camera); // Renderizado 3D.
 }
 
-animate(); // Inicia el videojuego.
+animate();
