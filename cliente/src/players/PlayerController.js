@@ -2,27 +2,32 @@ import * as THREE from "three"; // Importa Three.js.
 
 export class PlayerController {
 
-    constructor(player) {
+    constructor(player, collisionManager) {
 
-        this.player = player; // Personaje que vamos a controlar.
+        this.player = player; // Personaje controlado.
+
+        this.collisionManager = collisionManager; // Gestor de obstáculos.
 
         this.keys = {}; // Guarda las teclas pulsadas.
 
         this.walkSpeed = 7; // Velocidad al caminar.
         this.runSpeed = 13; // Velocidad al correr.
 
-        this.gravity = 20; // Gravedad del videojuego.
+        this.gravity = 20; // Gravedad.
         this.jumpForce = 8; // Fuerza del salto.
 
         this.velocityY = 0; // Velocidad vertical.
-        this.groundY = 0.2; // Altura inicial del suelo.
-        this.isJumping = false; // Indica si está saltando.
-        this.jumpRequested = false; // Solicita un nuevo salto.
+        this.groundY = 0.2; // Altura del suelo.
+
+        this.isJumping = false; // Estado del salto.
+        this.jumpRequested = false; // Solicitud de salto.
+
+        this.radius = 0.7; // Radio de seguridad del personaje.
 
         this.registerEvents(); // Activa los controles.
     }
 
-    // REGISTRO DE LOS EVENTOS DEL TECLADO.
+    // REGISTRO DE EVENTOS DEL TECLADO.
 
     registerEvents() {
 
@@ -51,12 +56,12 @@ export class PlayerController {
 
         window.addEventListener("blur", () => {
 
-            this.keys = {}; // Evita movimientos al cambiar de ventana.
+            this.keys = {}; // Reinicia los controles.
             this.jumpRequested = false;
         });
     }
 
-    // ACTUALIZACIÓN DEL MOVIMIENTO.
+    // ACTUALIZACIÓN DEL PERSONAJE.
 
     update(delta) {
 
@@ -92,28 +97,50 @@ export class PlayerController {
 
         const speed = running ? this.runSpeed : this.walkSpeed;
 
+        const position = this.player.mesh.position;
+
+        const previousX = position.x; // Guarda la posición anterior.
+        const previousZ = position.z;
+
         if (moving) {
 
-            direction.normalize(); // Evita mayor velocidad en diagonal.
+            direction.normalize(); // Normaliza el movimiento diagonal.
 
-            this.player.mesh.position.addScaledVector(
-                direction, speed * delta
-            ); // Desplaza al personaje.
+            // Calcula las coordenadas del próximo movimiento.
 
+            const nextX = THREE.MathUtils.clamp(
+                position.x + direction.x * speed * delta,
+                -48, 48
+            );
+
+            const nextZ = THREE.MathUtils.clamp(
+                position.z + direction.z * speed * delta,
+                -48, 48
+            );
+
+            // COMPROBACIÓN DE COLISIONES EN EL EJE X.
+
+            if (!this.collisionManager.collides(
+                nextX, position.z, this.radius
+            )) {
+
+                position.x = nextX; // Permite el movimiento horizontal.
+            }
+
+            // COMPROBACIÓN DE COLISIONES EN EL EJE Z.
+
+            if (!this.collisionManager.collides(
+                position.x, nextZ, this.radius
+            )) {
+
+                position.z = nextZ; // Permite el movimiento en profundidad.
+            }
+
+            // Orienta al personaje.
             this.player.mesh.rotation.y = Math.atan2(
                 direction.x, direction.z
-            ); // Orienta al personaje hacia el movimiento.
+            );
         }
-
-        // LIMITACIÓN DEL TERRENO.
-
-        this.player.mesh.position.x = THREE.MathUtils.clamp(
-            this.player.mesh.position.x, -48, 48
-        );
-
-        this.player.mesh.position.z = THREE.MathUtils.clamp(
-            this.player.mesh.position.z, -48, 48
-        );
 
         // SALTO DEL PERSONAJE.
 
@@ -131,19 +158,24 @@ export class PlayerController {
 
             this.velocityY -= this.gravity * delta;
 
-            this.player.mesh.position.y += this.velocityY * delta;
+            position.y += this.velocityY * delta;
 
-            // Comprueba si vuelve a tocar el suelo.
-            if (this.player.mesh.position.y <= this.groundY) {
+            if (position.y <= this.groundY) {
 
-                this.player.mesh.position.y = this.groundY;
+                position.y = this.groundY;
 
                 this.velocityY = 0;
                 this.isJumping = false;
             }
         }
 
-        // Actualiza la animación del personaje.
-        this.player.animate(delta, moving, running);
+        // Comprueba si realmente se ha desplazado.
+
+        const actuallyMoving =
+            Math.abs(position.x - previousX) > 0.0001 ||
+            Math.abs(position.z - previousZ) > 0.0001;
+
+        // Actualiza la animación.
+        this.player.animate(delta, actuallyMoving, running);
     }
 }

@@ -3,6 +3,7 @@ import { City } from "./world/City.js"; // Ciudad.
 import { Player } from "./players/Player.js"; // Personaje.
 import { PlayerController } from "./players/PlayerController.js"; // Controles.
 import { CameraController } from "./players/CameraController.js"; // Cámara.
+import { NetworkManager } from "./network/NetworkManager.js"; // Comunicación multijugador.
 
 // 1. ESCENA PRINCIPAL.
 
@@ -72,6 +73,10 @@ scene.add(sun);
 // 6. CREACIÓN DE LA CIUDAD.
 
 const city = new City(scene);
+console.log(
+    "Obstáculos registrados:",
+    city.collisionManager.getObstacleCount()
+); // Muestra el número de objetos sólidos.
 
 // 7. CREACIÓN DEL PERSONAJE.
 
@@ -81,18 +86,26 @@ const player = new Player(
 
 // 8. CONTROL DEL PERSONAJE.
 
-const playerController = new PlayerController(player);
+const playerController = new PlayerController(
+    player, city.collisionManager
+); // Conecta el personaje con las colisiones de la ciudad.
 
 // 9. CONTROL DE LA CÁMARA.
 
 const cameraController = new CameraController(
     camera, player
 );
+const networkManager = new NetworkManager(
+
+    scene,
+    player,
+    playerController
+
+); // Crea el gestor multijugador.
 
 // 10. ACTUALIZACIÓN DE LA INTERFAZ.
 
-document.getElementById("status").textContent =
-    "Jugador preparado. ¡Explora la ciudad!";
+networkManager.connect(); // Conecta con Colyseus.
 
 // 11. CONTROL DEL TIEMPO.
 
@@ -118,13 +131,17 @@ function animate() {
 
     requestAnimationFrame(animate);
 
-    const delta = Math.min(clock.getDelta(), 0.05);
+    const delta = Math.min(
+        clock.getDelta(), 0.05
+    ); // Tiempo entre fotogramas.
 
-    playerController.update(delta); // Actualiza el movimiento.
+    playerController.update(delta); // Movimiento local.
 
-    cameraController.update(delta); // Actualiza la cámara.
+    networkManager.update(delta); // Sincronización multijugador.
 
-    renderer.render(scene, camera); // Dibuja el videojuego.
+    cameraController.update(delta); // Seguimiento de cámara.
+
+    renderer.render(scene, camera); // Dibuja la escena.
 }
 
 animate(); // Inicia el videojuego.

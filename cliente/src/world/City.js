@@ -1,10 +1,12 @@
 import * as THREE from "three"; // Importa la librería Three.js.
-
+import { CollisionManager } from "./CollisionManager.js"; // Gestiona las colisiones.
 export class City {
 
     constructor(scene) {
 
         this.scene = scene; // Escena principal del juego.
+
+        this.collisionManager = new CollisionManager(); // Crea el gestor de colisiones.
 
         this.createGround(); // Crea el terreno.
         this.createRoads(); // Crea las carreteras.
@@ -132,10 +134,12 @@ export class City {
 
                 const color = colors[index % colors.length];
 
-                this.createBox(
+                const building = this.createBox(
                     8, height, 8,
                     color, x, height / 2, z
-                );
+                ); // Crea el edificio.
+
+                this.collisionManager.addObstacle(building); // Registra el edificio como obstáculo.
 
                 // Ventanas del edificio.
                 for (let y = 2; y < height; y += 2) {
@@ -165,10 +169,12 @@ export class City {
 
     createTree(x, z) {
 
-        this.createBox(
+        const trunk = this.createBox(
             0.6, 2, 0.6,
             0x8B4513, x, 1, z
         ); // Tronco del árbol.
+
+        this.collisionManager.addObstacle(trunk); // Registra el tronco como obstáculo.
 
         const geometry = new THREE.SphereGeometry(
             1.7, 12, 8
@@ -233,5 +239,6 @@ export class City {
         fountain.receiveShadow = true;
 
         this.scene.add(fountain);
+        this.collisionManager.addObstacle(fountain); // Registra la fuente como obstáculo.
     }
 }

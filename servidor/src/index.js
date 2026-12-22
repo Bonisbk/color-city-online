@@ -11,7 +11,7 @@ app.get("/", (req, res) => {
     res.json({
         game: "Color City Online",
         status: "Servidor activo",
-        version: "0.2.0"
+        version: "0.5.0"
     });
 });
 
